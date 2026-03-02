@@ -2,11 +2,13 @@
   "name": "isometric-perspective",
   "version": "0.7.6",
   "description": "Isometric Module for Foundry VTT v12",
+  "type": "module",
   "dependencies": {
     "archiver": "^5.3.1"
   },
   "scripts": {
-    "build": "node release.js"
+    "build": "node release.js",
+    "test": "node --test 'tests/**/*.test.js'"
   },
   "keywords": [],
   "author": "",
