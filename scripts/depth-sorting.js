@@ -14,7 +14,7 @@
  */
 
 import { MODULE_ID } from "./main.js";
-import { PROJECTION_TYPES, DEFAULT_PROJECTION } from "./consts.js";
+import { PROJECTION_TYPES, DEFAULT_PROJECTION } from "./projection-types.js";
 import { calculateDepthValue } from "./depth-calculations.js";
 
 // ========== CONFIGURATION ==========
