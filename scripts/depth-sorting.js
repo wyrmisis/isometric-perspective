@@ -1,15 +1,8 @@
 /**
- * Depth-Based Sorting for Isometric Perspective
- *
- * This module implements elevation-based interleaving of tokens and tiles
- * for proper depth rendering in isometric scenes.
- *
- * Algorithm:
- * 1. Calculate screen depth from object position (x + y)
- * 2. Convert depth to pseudo-elevation offset
- * 3. Add to actual elevation: finalElevation = elevation + depthOffset + tokenBoost
- * 4. Set unified sortLayer to allow tokens/tiles to interleave
- *
+ * Depth sorting system for isometric perspective rendering
+ * Handles automatic sorting of tokens and tiles based on their position and elevation
+ * to create proper visual depth in isometric scenes
+ * 
  * @module depth-sorting
  */
 
@@ -17,11 +10,12 @@ import { MODULE_ID } from "./main.js";
 import { PROJECTION_TYPES, DEFAULT_PROJECTION } from "./projection-types.js";
 import { calculateDepthValue } from "./depth-calculations.js";
 
-// ========== CONFIGURATION ==========
-
 /**
- * Depth sorting configuration constants
- * @constant
+ * Configuration constants for isometric depth sorting
+ * @type {Object}
+ * @property {number} DEPTH_TO_ELEVATION_SCALE - How many grid squares of screen depth equal 1 elevation unit
+ * @property {number} TOKEN_ELEVATION_BOOST - Tiny elevation boost for tokens to render in front of tiles
+ * @property {boolean} DYNAMIC_SORTING - Enable dynamic re-sorting on token/tile movement
  */
 export const ISO_DEPTH_CONFIG = Object.freeze({
   /**
@@ -46,13 +40,12 @@ export const ISO_DEPTH_CONFIG = Object.freeze({
   DYNAMIC_SORTING: true,
 });
 
-// ========== CORE FUNCTIONS ==========
-
 /**
- * Calculate pseudo-elevation for an object based on its screen position
- *
- * @param {Token|Tile} object - The placeable object to calculate depth for
- * @returns {number} - Adjusted elevation value for sorting
+ * Calculate the isometric elevation value for a canvas object
+ * Takes into account the object's position, elevation, and projection type
+ * 
+ * @param {Token|Tile} object - The canvas object (token or tile) to calculate elevation for
+ * @returns {number} The calculated elevation value for depth sorting
  */
 export function calculateIsometricElevation(object) {
   const doc = object.document;
@@ -67,10 +60,11 @@ export function calculateIsometricElevation(object) {
 }
 
 /**
- * Update an object's mesh elevation and sortLayer for isometric depth sorting
- *
- * @param {Token|Tile} object - The object to update
- * @param {boolean} isSceneIsometric - Whether the current scene is in isometric mode
+ * Update the depth sorting properties for a single canvas object
+ * Applies isometric depth sorting if enabled, otherwise resets to Foundry defaults
+ * 
+ * @param {Token|Tile} object - The canvas object to update
+ * @param {boolean} isSceneIsometric - Whether the current scene has isometric mode enabled
  */
 export function updateIsometricDepthSorting(object, isSceneIsometric) {
   if (!object.mesh) return;
@@ -84,17 +78,8 @@ export function updateIsometricDepthSorting(object, isSceneIsometric) {
     "enableDepthSorting",
   );
 
-  // Only apply depth sorting if both isometric mode and depth sorting are enabled
   if (isometricWorldEnabled && isSceneIsometric && depthSortingEnabled) {
-    // Apply depth-based pseudo-elevation
-    try {
-      object.mesh.elevation = calculateIsometricElevation(object);
-    } catch {
-      console.error("oops");
-    }
-
-    // Use TILES sortLayer for both tokens and tiles to allow interleaving
-    // Elevation (highest priority) will control the actual render order
+    object.mesh.elevation = calculateIsometricElevation(object);
     object.mesh.sortLayer = PrimaryCanvasGroup.SORT_LAYERS.TILES;
   } else {
     // Reset to standard Foundry behavior
@@ -110,8 +95,8 @@ export function updateIsometricDepthSorting(object, isSceneIsometric) {
 }
 
 /**
- * Apply depth sorting to all tokens and tiles in the current scene
- * Called on scene load or when depth sorting is toggled
+ * Apply depth sorting to all tokens and tiles on the current canvas
+ * Updates all placeables and marks the primary canvas group for re-sorting
  */
 export function applyDepthSortingToAll() {
   const scene = canvas.scene;
@@ -135,19 +120,15 @@ export function applyDepthSortingToAll() {
   }
 }
 
-// ========== HOOK REGISTRATION ==========
-
 /**
- * Register all hooks for depth sorting functionality
- * Call this once during module initialization
+ * Register Foundry hooks for dynamic depth sorting
+ * Listens for canvas ready, token/tile creation and updates to maintain proper sorting
  */
 export function registerDepthSortingHooks() {
-  // Apply depth sorting when canvas is ready
   Hooks.on("canvasReady", () => {
     applyDepthSortingToAll();
   });
 
-  // Update sorting when tokens are created
   Hooks.on("createToken", (tokenDocument) => {
     if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
 
@@ -160,8 +141,7 @@ export function registerDepthSortingHooks() {
     updateIsometricDepthSorting(token, isSceneIsometric);
   });
 
-  // Update sorting when tokens move or change elevation
-  Hooks.on("updateToken", (tokenDocument, change, options, userId) => {
+  Hooks.on("updateToken", (tokenDocument, change) => {
     if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
 
     // Only update if position or elevation changed
@@ -176,7 +156,6 @@ export function registerDepthSortingHooks() {
     updateIsometricDepthSorting(token, isSceneIsometric);
   });
 
-  // Update sorting when tiles are created
   Hooks.on("createTile", (tileDocument) => {
     if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
 
@@ -189,7 +168,6 @@ export function registerDepthSortingHooks() {
     updateIsometricDepthSorting(tile, isSceneIsometric);
   });
 
-  // Update sorting when tiles move or change elevation
   Hooks.on("updateTile", (tileDocument, change, options, userId) => {
     if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
 
@@ -207,8 +185,8 @@ export function registerDepthSortingHooks() {
 }
 
 /**
- * Register the depth sorting world setting
- * Call this during module init
+ * Register module settings for depth sorting configuration
+ * Adds a world-level setting to enable/disable depth-based sorting
  */
 export function registerDepthSortingSettings() {
   game.settings.register(MODULE_ID, "enableDepthSorting", {
