@@ -7,7 +7,7 @@ import { registerDynamicTileConfig, increaseTilesOpacity, decreaseTilesOpacity }
 import { applyIsometricPerspective, applyBackgroundTransformation } from './transform.js';
 import { ISOMETRIC_CONST } from './consts.js';
 import { isoToCartesian, cartesianToIso } from './utils.js';
-
+import { registerDepthSortingSettings, registerDepthSortingHooks } from './depth-sorting.js';
 //import { registerOcclusionConfig } from './silhouetetoken.js';
 import { registerOcclusionConfig } from './occlusion.js';
 //import { registerOcclusionConfig } from './occlusion2 v15 (cpu gpu choose).js';  // choose between cpu (working, heavy on performance) and gpu (not fully working)
@@ -55,10 +55,20 @@ Hooks.once("init", function() {
   game.settings.register(MODULE_ID, 'enableTokenVisuals', {
     name: game.i18n.localize('isometric-perspective.settings_visuals_name'), //name: 'Enable Token Visuals',
     hint: game.i18n.localize('isometric-perspective.settings_visuals_hint'), //hint: 'Displays a circular shadow and a vertical red line to indicate token elevation. Requires "Enable Height Adjustment" to be active.',
-    scope: 'client',
+    scope: 'world',
     config: true,
     default: false,
     type: Boolean,
+    requiresReload: true
+  });
+
+  game.settings.register(MODULE_ID, 'heightUnitOffset', {
+    name: game.i18n.localize('isometric-perspective.height_unit_offset_name'), //name: 'Enable Token Visuals',
+    hint: game.i18n.localize('isometric-perspective.height_unit_offset_hint'), //hint: 'Displays a circular shadow and a vertical red line to indicate token elevation. Requires "Enable Height Adjustment" to be active.',
+    scope: 'world',
+    config: true,
+    default: 100,
+    type: Number,
     requiresReload: true
   });
 
@@ -173,6 +183,7 @@ Hooks.once("init", function() {
     precedence: CONST.KEYBINDING_PRECEDENCE.NORMAL
   });
 
+  registerDepthSortingSettings();
   
 
 
@@ -188,6 +199,7 @@ Hooks.once("init", function() {
   registerDynamicTileConfig();
   registerSortingConfig();
   registerOcclusionConfig();
+  registerDepthSortingHooks();
 
   
   

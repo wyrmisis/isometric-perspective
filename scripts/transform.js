@@ -1,6 +1,7 @@
 import { MODULE_ID, DEBUG_PRINT, FOUNDRY_VERSION } from './main.js';
 import { cartesianToIso } from './utils.js';
 import { ISOMETRIC_CONST } from './consts.js';
+import { updateIsometricDepthSorting } from './depth-sorting.js';
 
 
 // Função principal que muda o canvas da cena
@@ -159,8 +160,11 @@ export function applyIsometricTransformation(object, isSceneIsometric) {
     object.mesh.width  = Math.abs(sx * scaleX * gridSize * isoScale * Math.sqrt(2))
     object.mesh.height = Math.abs(sy * scaleY * gridSize * isoScale * Math.sqrt(2) * ISOMETRIC_CONST.ratio)
     
+    const heightUnitOffset = game.settings.get(MODULE_ID, "heightUnitOffset");
+
     // Elevation math
-    offsetX += elevation * (1/gridDistance) * 100 * Math.sqrt(2) * (1/scaleX);
+    // @todo This should use heightUnitOffset || gridSize
+    offsetX += elevation * (1/gridDistance) * heightUnitOffset * Math.sqrt(2) * (1/scaleX);
     offsetX *= gridSize / 100;   // grid ratio in comparison with default 100
     offsetY *= gridSize / 100;   // grid ratio in comparison with default 100
     
@@ -180,6 +184,9 @@ export function applyIsometricTransformation(object, isSceneIsometric) {
       //object.document.x + (isoOffsets.x * scaleX),
       //object.document.y + (isoOffsets.y * scaleY)
     //);
+
+    // Apply depth-based sorting for proper token/tile interleaving
+    updateIsometricDepthSorting(object, isSceneIsometric);
   }
 
   
@@ -323,7 +330,7 @@ export function updateTokenVisuals(token, elevacao, gridSize, gridDistance) {
   // Se não há elevação ou a variável global está desativada, não cria visuais
   const tokenVisuals = game.settings.get(MODULE_ID, "enableTokenVisuals");
   if (elevacao <= 0 || !tokenVisuals) return;
-
+  
   // Cria um novo container
   const container = new PIXI.Container();
   container.name = `${token.id}-visuals`;
@@ -344,6 +351,10 @@ export function updateTokenVisuals(token, elevacao, gridSize, gridDistance) {
   );
   container.addChild(shadow);
 
+  const heightUnitOffset = game.settings.get(MODULE_ID, "heightUnitOffset");
+  // @todo This should use heightUnitOffset || gridSize
+  const tokenVerticalOffset = elevacao * (heightUnitOffset/gridDistance);
+  
   // Criar uma linha conectando o chão ao token
   const line = new PIXI.Graphics();
   line.lineStyle(2, 0xff0000, 0.5);
@@ -352,8 +363,8 @@ export function updateTokenVisuals(token, elevacao, gridSize, gridDistance) {
     token.y + token.h / 2
   ).lineTo(                 // desenha uma linha de onde moveu para a próxima posição
     //centraliza no token + posiciona no cartesiano diretamente, porque eu preciso somente de uma linha na diagonal
-    (token.x + token.h/2) + (elevacao * (gridSize/gridDistance)),
-    (token.y + token.h/2) - (elevacao * (gridSize/gridDistance))
+    (token.x + token.h/2) + (tokenVerticalOffset),
+    (token.y + token.h/2) - (tokenVerticalOffset)
   );
   container.addChild(line);
 
