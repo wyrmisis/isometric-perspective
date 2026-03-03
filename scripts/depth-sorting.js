@@ -2,7 +2,7 @@
  * Depth sorting system for isometric perspective rendering
  * Handles automatic sorting of tokens and tiles based on their position and elevation
  * to create proper visual depth in isometric scenes
- * 
+ *
  * @module depth-sorting
  */
 
@@ -11,39 +11,10 @@ import { PROJECTION_TYPES, DEFAULT_PROJECTION } from "./projection-types.js";
 import { calculateDepthValue } from "./depth-calculations.js";
 
 /**
- * Configuration constants for isometric depth sorting
- * @type {Object}
- * @property {number} DEPTH_TO_ELEVATION_SCALE - How many grid squares of screen depth equal 1 elevation unit
- * @property {number} TOKEN_ELEVATION_BOOST - Tiny elevation boost for tokens to render in front of tiles
- * @property {boolean} DYNAMIC_SORTING - Enable dynamic re-sorting on token/tile movement
- */
-export const ISO_DEPTH_CONFIG = Object.freeze({
-  /**
-   * How many grid squares of screen depth equal 1 elevation unit
-   * Higher values = less depth influence, more elevation dominance
-   * Lower values = more depth influence, can override small elevation differences
-   * @type {number}
-   */
-  DEPTH_TO_ELEVATION_SCALE: 10,
-
-  /**
-   * Tiny elevation boost for tokens to render in front of tiles
-   * at the exact same position and elevation
-   * @type {number}
-   */
-  TOKEN_ELEVATION_BOOST: -0.001,
-
-  /**
-   * Enable dynamic re-sorting on token/tile movement
-   * @type {boolean}
-   */
-  DYNAMIC_SORTING: true,
-});
-
-/**
  * Calculate the isometric elevation value for a canvas object
  * Takes into account the object's position, elevation, and projection type
- * 
+ * Uses the center point for multi-space tokens/tiles for accurate depth sorting
+ *
  * @param {Token|Tile} object - The canvas object (token or tile) to calculate elevation for
  * @returns {number} The calculated elevation value for depth sorting
  */
@@ -56,13 +27,19 @@ export function calculateIsometricElevation(object) {
   const elevation = doc.elevation || 0;
   const isToken = object instanceof Token;
 
-  return calculateDepthValue(doc.x, doc.y, elevation, ratio, isToken);
+  // Use center point for multi-space objects (tokens/tiles that occupy
+  // multiple grid spaces). This ensures proper depth sorting for large tokens
+  const center = object.getCenterPoint
+    ? object.getCenterPoint()
+    : { x: doc.x, y: doc.y };
+
+  return calculateDepthValue(center.x, center.y, elevation, ratio, isToken);
 }
 
 /**
  * Update the depth sorting properties for a single canvas object
  * Applies isometric depth sorting if enabled, otherwise resets to Foundry defaults
- * 
+ *
  * @param {Token|Tile} object - The canvas object to update
  * @param {boolean} isSceneIsometric - Whether the current scene has isometric mode enabled
  */
@@ -130,8 +107,6 @@ export function registerDepthSortingHooks() {
   });
 
   Hooks.on("createToken", (tokenDocument) => {
-    if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
-
     const token = canvas.tokens.get(tokenDocument.id);
     if (!token) return;
 
@@ -142,8 +117,6 @@ export function registerDepthSortingHooks() {
   });
 
   Hooks.on("updateToken", (tokenDocument, change) => {
-    if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
-
     // Only update if position or elevation changed
     if (!("x" in change || "y" in change || "elevation" in change)) return;
 
@@ -157,8 +130,6 @@ export function registerDepthSortingHooks() {
   });
 
   Hooks.on("createTile", (tileDocument) => {
-    if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
-
     const tile = canvas.tiles.get(tileDocument.id);
     if (!tile) return;
 
@@ -169,8 +140,6 @@ export function registerDepthSortingHooks() {
   });
 
   Hooks.on("updateTile", (tileDocument, change, options, userId) => {
-    if (!ISO_DEPTH_CONFIG.DYNAMIC_SORTING) return;
-
     // Only update if position or elevation changed
     if (!("x" in change || "y" in change || "elevation" in change)) return;
 
