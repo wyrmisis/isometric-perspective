@@ -11,7 +11,7 @@
  * at the exact same position and elevation
  * @type {number}
  */
-const TOKEN_ELEVATION_BOOST = -0.001;
+const TOKEN_ELEVATION_BOOST = 0.001;
 
 /**
  * Pure function to calculate depth value from position and elevation
@@ -24,4 +24,5 @@ const TOKEN_ELEVATION_BOOST = -0.001;
  * @returns {number} - Calculated depth value for sorting
  */
 export const calculateDepthValue = (x, y, elevation, ratio, isToken) =>
-  y - x * ratio + elevation * ratio + (isToken ? TOKEN_ELEVATION_BOOST : 0);
+  -1 * (y - x * ratio + elevation * ratio) +
+  (isToken ? TOKEN_ELEVATION_BOOST : 0);
