@@ -1,3 +1,4 @@
+import { MODULE_ID } from "../consts.js";
 import { adjustHUDPosition } from "../hud.js";
 
 Hooks.on("renderTileHUD", (hud, html) => {

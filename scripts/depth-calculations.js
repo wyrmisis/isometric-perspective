@@ -24,5 +24,4 @@ const TOKEN_ELEVATION_BOOST = 0.001;
  * @returns {number} - Calculated depth value for sorting
  */
 export const calculateDepthValue = (x, y, elevation, ratio, isToken) =>
-  -1 * (y - x * ratio + elevation * ratio) +
-  (isToken ? TOKEN_ELEVATION_BOOST : 0);
+  y - x * ratio + elevation * ratio + (isToken ? TOKEN_ELEVATION_BOOST : 0);

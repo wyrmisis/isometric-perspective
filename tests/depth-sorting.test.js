@@ -141,12 +141,12 @@ describe('calculateDepthValue()', () => {
       describe('given object is a token', () => {
         const isToken = true;
         
-        it('when calculating depth, then applies -0.001 offset', () => {
+        it('when calculating depth, then applies +0.001 offset', () => {
           // When
           const result = calculateDepthValue(x, y, elevation, ratio, isToken);
           
-          // Then
-          assert.strictEqual(result, -0.001);
+          // Then - tokens get a small boost to render in front of tiles
+          assert.strictEqual(result, 0.001);
         });
       });
       
@@ -172,8 +172,8 @@ describe('calculateDepthValue()', () => {
         // When
         const result = calculateDepthValue(x, y, elevation, ratio, isToken);
         
-        // Then
-        const expected = (y - (x * ratio)) + (elevation * ratio) - 0.001;
+        // Then - standard formula plus token boost
+        const expected = (y - (x * ratio)) + (elevation * ratio) + 0.001;
         assert.ok(Math.abs(result - expected) < 0.0001);
       });
     });

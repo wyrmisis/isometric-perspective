@@ -95,7 +95,34 @@ export function calculateIsometricElevation(object) {
     ? object.getCenterPoint()
     : { x: doc.x, y: doc.y };
 
-  return calculateDepthValue(x, y, elevation, ratio, isToken);
+  // Normalize pixel coordinates to grid coordinates
+  const gridSize = canvas.scene.grid.size;
+  const gridX = x / gridSize;
+  const gridY = y / gridSize;
+
+  // Calculate scene dimensions in grid units for offset
+  const sceneGridWidth = canvas.scene.width / gridSize;
+  const sceneGridHeight = canvas.scene.height / gridSize;
+
+  // Add offset to ensure positive values
+  const offset = sceneGridWidth * ratio + sceneGridHeight;
+
+  const result =
+    calculateDepthValue(gridX, gridY, elevation, ratio, isToken) + offset;
+
+  // Debug logging
+  const debugEnabled = game.settings.get(MODULE_ID, "debug");
+  if (debugEnabled) {
+    console.debug(
+      `isometric-perspective | Automatic Sorting | ${isToken ? "Token" : "Tile"} "${doc.name || doc.id}":`,
+    );
+    console.debug(
+      `  Pixel: (${x.toFixed(0)}, ${y.toFixed(0)}), Grid: (${gridX.toFixed(1)}, ${gridY.toFixed(1)}), Elev: ${elevation}`,
+    );
+    console.debug(`  Depth: ${result.toFixed(2)} (higher = renders in front)`);
+  }
+
+  return result;
 }
 
 /**
