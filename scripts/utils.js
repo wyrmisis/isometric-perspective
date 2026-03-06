@@ -1,11 +1,9 @@
-import { MODULE_ID, DEBUG_PRINT, WORLD_ISO_FLAG } from './main.js';
-
 // Função auxiliar para converter coordenadas isométricas para cartesianas
 export function isoToCartesian(isoX, isoY) {
   const angle = Math.PI / 4; // 45 graus em radianos
   return {
-    x: (isoX * Math.cos(angle) - isoY * Math.sin(angle)),
-    y: (isoX * Math.sin(angle) + isoY * Math.cos(angle))
+    x: isoX * Math.cos(angle) - isoY * Math.sin(angle),
+    y: isoX * Math.sin(angle) + isoY * Math.cos(angle),
   };
 }
 
@@ -13,8 +11,8 @@ export function isoToCartesian(isoX, isoY) {
 export function cartesianToIso(isoX, isoY) {
   const angle = Math.PI / 4; // 45 graus em radianos
   return {
-    x: (isoX * Math.cos(-angle) - isoY * Math.sin(-angle)),
-    y: (isoX * Math.sin(-angle) + isoY * Math.cos(-angle))
+    x: isoX * Math.cos(-angle) - isoY * Math.sin(-angle),
+    y: isoX * Math.sin(-angle) + isoY * Math.cos(-angle),
   };
 }
 

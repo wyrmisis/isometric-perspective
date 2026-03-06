@@ -1,4 +1,4 @@
-import { MODULE_ID, DEBUG_PRINT, FOUNDRY_VERSION } from "./main.js";
+import { MODULE_ID, DEBUG_PRINT, FOUNDRY_VERSION } from "./consts.js";
 import { cartesianToIso } from "./utils.js";
 import { ISOMETRIC_CONST } from "./consts.js";
 import { updateIsometricDepthSorting } from "./autosorting.js";

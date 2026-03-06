@@ -1,7 +1,39 @@
-import { MODULE_ID, DEBUG_PRINT, WORLD_ISO_FLAG } from "./main.js";
 import { PROJECTION_TYPES, DEFAULT_PROJECTION } from "./projection-types.js";
 
 export { PROJECTION_TYPES, DEFAULT_PROJECTION };
+
+export const MODULE_ID = "isometric-perspective";
+
+export class IsometricPerspectiveSettings {
+  static get DEBUG_PRINT() {
+    try {
+      return game.settings.get(MODULE_ID, "debug") ? true : false;
+    } catch {
+      return null;
+    }
+  }
+
+  static get WORLD_ISO_FLAG() {
+    try {
+      return game.settings.get(MODULE_ID, "worldIsometricFlag") ? true : false;
+    } catch {
+      return null;
+    }
+  }
+
+  static get FOUNDRY_VERSION() {
+    try {
+      if (!game?.version) return Number.NaN;
+      return parseInt(game.version.split(".")[0]); // Extrai a versão principal
+    } catch {
+      return Number.NaN;
+    }
+  }
+}
+
+export const DEBUG_PRINT = IsometricPerspectiveSettings.DEBUG_PRINT;
+export const WORLD_ISO_FLAG = IsometricPerspectiveSettings.WORLD_ISO_FLAG;
+export const FOUNDRY_VERSION = IsometricPerspectiveSettings.FOUNDRY_VERSION;
 
 // Custom projection settings
 export let CUSTOM_PROJECTION = { ...PROJECTION_TYPES["Custom Projection"] };
@@ -67,85 +99,3 @@ export function parseCustomProjection(customInput) {
     ratio: values[7], // You might want to let the user specify this or keep it constant
   };
 }
-
-/*
-// values in degrees
-export let ISOMETRIC_CONST = {
-  rotation: -30 * Math.PI / 180,
-  skewX:     30 * Math.PI / 180,
-  skewY:      0 * Math.PI / 180,
-  reverseRotation: 45 * Math.PI / 180, //rotation + 45
-  reverseSkewX:     0 * Math.PI / 180,
-  reverseSkewY:     0 * Math.PI / 180,
-  ratio:         Math.sqrt(3)
-}
-
-export function updateIsometricConstants(option) {
-  switch (option) {
-    case 'True Isometric':
-      ISOMETRIC_CONST = {
-        rotation: -30.0,
-        skewX:     30.0,
-        skewY:      0.0,
-        reverseRotation: 45,
-        reverseSkewX:     0,
-        reverseSkewY:     0,
-        ratio:       Math.sqrt(3)
-      };
-      break;
-    case 'Diablo 1':
-      ISOMETRIC_CONST = {//                ✓
-        rotation:  -30, // -45  -30  -60  -15  -15
-        skewX:      34, //  19   34    4   49   49
-        skewY:       4, //  19    4   34  -11  -12.13010 (ratio 2.000000102719437 angle 0.57) 
-        reverseRotation: 45, // 2.0503038415792987
-        reverseSkewX:     0,
-        reverseSkewY:     0,
-        ratio:       2.0503038415792987
-      };
-      break;
-    case 'Planescape Torment Style':
-      ISOMETRIC_CONST = {
-        rotation: -35,
-        skewX:     20,
-        skewY:      0,
-        reverseRotation: 45,
-        reverseSkewX:     0,
-        reverseSkewY:     0,
-        ratio:       1.428148006742114
-      };
-      break;
-    case 'Fallout Style':
-      ISOMETRIC_CONST = {
-        rotation:  -15,
-        skewX:      38,
-        skewY:       1,
-        reverseRotation: 45,
-        reverseSkewX:     0,
-        reverseSkewY:     0,
-        ratio:       Math.sqrt(3)
-      };
-      break;
-    case 'Earthbound / Paperboy Style':
-      ISOMETRIC_CONST = {
-        rotation:   0,
-        skewX:    -49,
-        skewY:      0,
-        reverseRotation: 45,
-        reverseSkewX:     0,
-        reverseSkewY:     0,
-        ratio:       0.373884679484805
-      };
-      break;
-  }
-
-  //convert to rad
-  ISOMETRIC_CONST.rotation *= Math.PI / 180;
-  ISOMETRIC_CONST.skewX *= Math.PI / 180;
-  ISOMETRIC_CONST.skewY *= Math.PI / 180;
-  ISOMETRIC_CONST.reverseRotation *= Math.PI / 180;
-  ISOMETRIC_CONST.reverseSkewX *= Math.PI / 180;
-  ISOMETRIC_CONST.reverseSkewY *= Math.PI / 180;
-
-}
-*/
